@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NetLab // Ağ Nasıl Çalışır? (Etkileşimli Rehber & Oyun)</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --panel-2: #182133;
+      --text: #e6edf7;
+      --muted: #8fa0b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: rgba(148, 163, 184, 0.16);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.08), transparent 40%),
+                  radial-gradient(circle at 85% 20%, rgba(34, 197, 94, 0.06), transparent 45%),
+                  var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+      padding: 24px 16px 64px;
+    }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      border: 1px solid var(--border);
+      background: rgba(18, 24, 38, 0.85);
+      backdrop-filter: blur(8px);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 0.98rem;
+      max-width: 72ch;
+    }
+
+    .author-note {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.9rem;
+      color: #b7c5d8;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      font-family: var(--mono);
+      font-size: 13px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .tab-btn:hover { color: var(--text); border-color: rgba(56, 189, 248, 0.4); }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 10px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .mini-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .mini-box strong {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .mini-box p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .sim-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 14px 0;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 220px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--mono);
+      padding: 10px 14px;
+      border-radius: 10px;
+      outline: none;
+    }
+
+    input[type="text"]:focus { border-color: var(--accent); }
+
+    button.action {
+      background: var(--accent);
+      color: #06101c;
+      font-weight: 700;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+
+    button.action.secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 500;
+    }
+
+    button.action:hover { opacity: 0.92; }
+
+    .terminal {
+      background: #070a10;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      font-family: var(--mono);
+      font-size: 0.86rem;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      min-height: 170px;
+      overflow-x: auto;
+    }
+
+    .game-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--panel-2);
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-family: var(--mono);
+      font-size: 0.9rem;
+    }
+
+    .choices {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .choice-btn {
+      text-align: left;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.93rem;
+      transition: 0.15s ease;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .choice-btn.ok {
+      border-color: var(--accent-2);
+      background: rgba(34, 197, 94, 0.14);
+    }
+
+    .choice-btn.bad {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.14);
+    }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      display: none;
+    }
+
+    .feedback.show { display: block; }
+    .feedback.ok { background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.35); color: #bbf7d0; }
+    .feedback.bad { background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); color: #fecaca; }
+
+    .hidden { display: none; }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 28px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="badge">● NETLAB v1.0 // TEK DOSYA</div>
+      <h1>Ağ Nasıl Çalışır? Kurcala, Dene, Çöz.</h1>
+      <p class="sub">
+        Bir adresi yazdığında arka planda tam olarak neler dönüyor? DNS kayıtları, özel ve genel IP farkı,
+        HTTP durum kodları ve kopyala-yapıştır tuzaklarını hem simülasyonda gör hem mini oyunda test et.
+      </p>
+      <p class="author-note">
+        <strong>Mühendis notu:</strong> Bu sayfa süslü "siber büyü" anlatmak için değil, tarayıcıda veya terminalde
+        bir istek atarken neden bazen <code>400 Bad Request</code> ya da <code>valid api key required</code> aldığını
+        mantığıyla kavramak için yazıldı. Sadece kendi sistemlerinde veya test izni olan adreslerde dene.
+      </p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="guide">1. Nasıl Çalışır?</button>
+      <button class="tab-btn" data-tab="sim">2. Paket &amp; Girdi Simülatörü</button>
+      <button class="tab-btn" data-tab="game">3. Ağ Dedektifi Oyunu</button>
+    </div>
+
+    <!-- SEKME 1: BİLGİLENDİRİCİ REHBER -->
+    <section id="tab-guide" class="card">
+      <h2>Tarayıcıya Bir Adres Yazınca Ne Olur?</h2>
+      <p class="sub">
+        İnsanlar alan adı okur (<code>example.com</code>), ağ cihazları IP adresi arar (<code>104.20.23.154</code>).
+        Aradaki köprü DNS'tir.
+      </p>
+
+      <div class="grid-2">
+        <div class="mini-box">
+          <strong>DNS Kayıtları (A, AAAA, MX, NS)</strong>
+          <p><code>A</code> IPv4 adresini, <code>AAAA</code> IPv6 adresini, <code>MX</code> posta sunucusunu, <code>NS</code> ise alan adının yetkili isim sunucularını gösterir.</p>
+        </div>
+        <div class="mini-box">
+          <strong>Yerel IP vs. Genel IP</strong>
+          <p><code>192.168.1.x</code> gibi adresler ev/okul ağının içindedir. İnternetteki harici servisler bu adresi tek başına dışarıdan göremez.</p>
+        </div>
+        <div class="mini-box">
+          <strong>HTTP Durum Kodları</strong>
+          <p><code>200 OK</code> işler yolunda demek; <code>301</code> başka adrese yönlendirme; <code>400</code> ise gönderdiğin isteğin formatı bozuk anlamı taşır.</p>
+        </div>
+        <div class="mini-box">
+          <strong>Gizli Karakter Tuzağı</strong>
+          <p>Kopyala-yapıştır yaparken satır başına görünmeyen <code>\u200b</code> gibi karakterler sızarsa sunucu isteği bozuk sayıp reddedebilir.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKME 2: ETKİLEŞİMLİ SİMÜLATÖR -->
+    <section id="tab-sim" class="card hidden">
+      <h2>Girdi &amp; İstek Analiz Simülatörü</h2>
+      <p class="sub">
+        Bir domain veya IP yaz; girdi temiz mi, URL mi yoksa yerel IP mi olduğunu kontrol edip adım adım çözümleme akışını görelim.
+      </p>
+
+      <div class="sim-controls">
+        <input id="targetInput" type="text" value="example.com" placeholder="Örn: example.com veya 192.168.1.101" />
+        <button class="action" id="runSimBtn">İsteği Simüle Et</button>
+        <button class="action secondary" id="presetZeroBtn">Gizli Karakterli Test</button>
+        <button class="action secondary" id="presetLanBtn">Yerel IP Testi</button>
+      </div>
+
+      <div id="simOutput" class="terminal">Hazır. Bir adres gir ve "İsteği Simüle Et" butonuna bas.</div>
+    </section>
+
+    <!-- SEKME 3: MİNİ OYUN -->
+    <section id="tab-game" class="card hidden">
+      <div class="game-hud">
+        <div>SORU: <span id="qIndex">1</span>/<span id="qTotal">5</span></div>
+        <div>SKOR: <span id="score">0</span></div>
+        <div>DURUM: <span id="streak">Hazır</span></div>
+      </div>
+
+      <h2 id="questionText">Soru yükleniyor...</h2>
+      <div id="choicesBox" class="choices"></div>
+      <div id="feedbackBox" class="feedback"></div>
+
+      <div class="sim-controls" style="margin-top: 16px;">
+        <button class="action hidden" id="nextQBtn">Sonraki Soru →</button>
+        <button class="action secondary hidden" id="restartGameBtn">Yeniden Oyna</button>
+      </div>
+    </section>
+
+    <footer>
+      Tek dosyalık HTML/CSS/JS projesi • GitHub Pages ile doğrudan yayınlanabilir
+    </footer>
+  </div>
+
+  <script>
+    // Sekme geçişleri
+    const tabButtons = document.querySelectorAll(".tab-btn");
+    const sections = {
+      guide: document.getElementById("tab-guide"),
+      sim: document.getElementById("tab-sim"),
+      game: document.getElementById("tab-game")
+    };
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        tabButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        Object.values(sections).forEach((sec) => sec.classList.add("hidden"));
+        sections[btn.dataset.tab].classList.remove("hidden");
+      });
+    });
+
+    // Simülatör mantığı
+    const targetInput = document.getElementById("targetInput");
+    const simOutput = document.getElementById("simOutput");
+
+    function isPrivateIPv4(ip) {
+      const parts = ip.split(".").map(Number);
+      if (parts.length !== 4 || parts.some((n) => Number.isNaN(n) || n < 0 || n > 255)) return false;
+      return (
+        parts[0] === 10 ||
+        (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) ||
+        (parts[0] === 192 && parts[1] === 168) ||
+        parts[0] === 127
+      );
+    }
+
+    function simulateRequest() {
+      const raw = targetInput.value;
+      const hasInvisible = /[\u200B-\u200D\uFEFF]/.test(raw);
+      const cleaned = raw.replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
+
+      let log = `[1] Ham girdi uzunluğu : ${raw.length} karakter\n`;
+      log += `[2] Gizli karakter var mı: ${hasInvisible ? "EVET (Zero-Width karakter yakalandı!)" : "Hayır"}\n`;
+
+      if (hasInvisible) {
+        log += `\n[!] UYARI: Satır başında görünmeyen karakter olduğu için bazı sunucular\n`;
+        log += `    "400 Bad Request - Invalid HTTP request line" döndürebilir.\n`;
+        log += `    Temizlenmiş değer -> "${cleaned}"\n`;
+      }
+
+      if (!cleaned) {
+        log += `\n[HATA] Boş girdi. Bir domain veya IP yazmalısın.`;
+        simOutput.textContent = log;
+        return;
+      }
+
+      if (/^https?:\/\//i.test(cleaned)) {
+        log += `[3] Girdi türü        : Tam URL (protokol + yol içeriyor)\n`;
+        log += `    İpucu: Sadece domain bekleyen DNS/GeoIP modüllerinde yalnızca host adını yaz.\n`;
+      } else if (/^\d{1,3}(\.\d{1,3}){3}$/.test(cleaned)) {
+        const priv = isPrivateIPv4(cleaned);
+        log += `[3] Girdi türü        : IPv4 Adresi (${priv ? "Yerel / Özel Ağ IP'si" : "Genel / Public IP"})\n`;
+        if (priv) {
+          log += `[4] DNS & GeoIP Notu  : Yerel IP'lerin genel internette GeoIP veya WHOIS kaydı olmaz.\n`;
+          log += `[5] Ağ Kontrolü       : Kendi ağındaki cihazı ping veya yerel port kontrolüyle inceleyebilirsin.\n`;
+        } else {
+          log += `[4] DNS & GeoIP Notu  : Genel IP; PTR (Reverse DNS), GeoIP ve erişim kontrolü yapılabilir.\n`;
+        }
+      } else {
+        log += `[3] Girdi türü        : Alan Adı / Hostname (${cleaned})\n`;
+        log += `[4] DNS Çözümleme     : A / AAAA / NS / MX / TXT kayıtları sorgulanır.\n`;
+        log += `[5] HTTP İsteği        : Hedef sunucudan durum kodu (200, 301, 404 vb.) ve başlıklar okunur.\n`;
+      }
+
+      simOutput.textContent = log;
+    }
+
+    document.getElementById("runSimBtn").addEventListener("click", simulateRequest);
+    document.getElementById("presetZeroBtn").addEventListener("click", () => {
+      targetInput.value = "\u200Bexample.com";
+      simulateRequest();
+    });
+    document.getElementById("presetLanBtn").addEventListener("click", () => {
+      targetInput.value = "192.168.1.101";
+      simulateRequest();
+    });
+
+    // Mini Oyun: Ağ Dedektifi
+    const questions = [
+      {
+        q: "Terminalde example.com yazarken başına görünmeyen bir karakter bulaşırsa sunucu genelde ne döndürür?",
+        options: [
+          "400 Bad Request (bozuk istek satırı)",
+          "206 Partial Content (video akışı)",
+          "507 Insufficient Storage (disk dolu)"
+        ],
+        answer: 0,
+        explain: "İstek satırında beklenmeyen ham byte'lar yer aldığında sunucu isteği geçersiz sayıp 400 Bad Request verir."
+      },
+      {
+        q: "192.168.1.101 adresine dışarıdaki bir GeoIP aracından sorgu atarsan ne beklemen gerekir?",
+        options: [
+          "Kesin sokak ve kapı numarası",
+          "Yerel ağ adresi olduğu için konum/WHOIS kaydı bulunamaması veya hata",
+          "Otomatik olarak alan adına dönüşmesi"
+        ],
+        answer: 1,
+        explain: "192.168.x.x özel ağ bloğudur; dış internetteki GeoIP veritabanlarında coğrafi konumu yoktur."
+      },
+      {
+        q: "DNS kayıtlarında MX kaydı '0 .' görünüyorsa bu ne anlama gelir?",
+        options: [
+          "Web sitesi kapalıdır",
+          "Bu alan adı için e-posta (mail) sunucusu tanımlanmamıştır",
+          "SSL sertifikası süresi dolmuştur"
+        ],
+        answer: 1,
+        explain: "MX (Mail Exchange) kayıtları e-posta trafiğini yönetir; boş/null hedef bu domainin mail almadığını gösterir."
+      },
+      {
+        q: "https://akbulutonur9215-stack.github.io/Ablam/ adresinin yalnızca domain/host kısmı nedir?",
+        options: [
+          "https://",
+          "/Ablam/",
+          "akbulutonur9215-stack.github.io"
+        ],
+        answer: 2,
+        explain: "Protokol https://, yol /Ablam/, host/alt alan adı ise akbulutonur9215-stack.github.io şeklindedir."
+      },
+      {
+        q: "Bir ağ aracında modül 'valid api key required' diyorsa sorun ne olabilir?",
+        options: [
+          "Scriptin arka planda bağlı olduğu dış servis API anahtarı istiyor veya kotası dolmuş",
+          "Klavye düzeni Türkçe Q değil",
+          "Ekran parlaklığı düşük"
+        ],
+        answer: 0,
+        explain: "Birçok hazır script yerel komut yerine üçüncü parti web API'lerine istek atar; anahtar veya kota yoksa bu hatayı verir."
+      }
+    ];
+
+    let qIdx = 0;
+    let score = 0;
+    let answered = false;
+
+    const qIndexEl = document.getElementById("qIndex");
+    const qTotalEl = document.getElementById("qTotal");
+    const scoreEl = document.getElementById("score");
+    const streakEl = document.getElementById("streak");
+    const questionTextEl = document.getElementById("questionText");
+    const choicesBox = document.getElementById("choicesBox");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const nextQBtn = document.getElementById("nextQBtn");
+    const restartGameBtn = document.getElementById("restartGameBtn");
+
+    qTotalEl.textContent = String(questions.length);
+
+    function renderQuestion() {
+      answered = false;
+      feedbackBox.className = "feedback";
+      feedbackBox.textContent = "";
+      nextQBtn.classList.add("hidden");
+      restartGameBtn.classList.add("hidden");
+
+      const current = questions[qIdx];
+      qIndexEl.textContent = String(qIdx + 1);
+      questionTextEl.textContent = current.q;
+      choicesBox.innerHTML = "";
+
+      current.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "choice-btn";
+        btn.textContent = opt;
+        btn.addEventListener("click", () => handleAnswer(i, btn));
+        choicesBox.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(selectedIndex, btnEl) {
+      if (answered) return;
+      answered = true;
+
+      const current = questions[qIdx];
+      const allBtns = choicesBox.querySelectorAll(".choice-btn");
+      allBtns.forEach((b) => (b.disabled = true));
+
+      if (selectedIndex === current.answer) {
+        score += 20;
+        scoreEl.textContent = String(score);
+        streakEl.textContent = "Doğru (+20)";
+        btnEl.classList.add("ok");
+        feedbackBox.className = "feedback show ok";
+        feedbackBox.textContent = "Doğru! " + current.explain;
+      } else {
+        streakEl.textContent = "Ters köşe";
+        btnEl.classList.add("bad");
+        allBtns[current.answer].classList.add("ok");
+        feedbackBox.className = "feedback show bad";
+        feedbackBox.textContent = "Tam değil. " + current.explain;
+      }
+
+      if (qIdx < questions.length - 1) {
+        nextQBtn.classList.remove("hidden");
+      } else {
+        restartGameBtn.classList.remove("hidden");
+        questionTextEl.textContent = `Tur Bitti! Toplam Skorun: ${score} / ${questions.length * 20}`;
+      }
+    }
+
+    nextQBtn.addEventListener("click", () => {
+      qIdx += 1;
+      renderQuestion();
+    });
+
+    restartGameBtn.addEventListener("click", () => {
+      qIdx = 0;
+      score = 0;
+      scoreEl.textContent = "0";
+      streakEl.textContent = "Hazır";
+      renderQuestion();
+    });
+
+    renderQuestion();
+  </script>
+</body>
+</html>
